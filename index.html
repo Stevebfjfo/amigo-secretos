@@ -33,18 +33,54 @@ select{background:white;color:#222;margin-bottom:12px} button{background:#ffcc33
   <div class="small">13 participantes · Nadie se saca a sí mismo</div>
 </div>
 <script>
-const names = ['Karla','Cruz','Steven','Nahomy','Marlene','Daniel','Pedro','Karen','Wilian','Nicole','Karina','Pamela','Josue'];
-const pairs = {'Karla':'Steven','Cruz':'Nahomy','Steven':'Wilian','Nahomy':'Marlene','Marlene':'Cruz','Daniel':'Karina','Pedro':'Pamela','Karen':'Josue','Wilian':'Pedro','Nicole':'Karen','Karina':'Daniel','Pamela':'Karla','Josue':'Nicole'};
+const SUPABASE_URL = 'TU_PROJECT_URL';
+const SUPABASE_KEY = 'TU_PUBLISHABLE_KEY';
+
+const names = [
+  'Karla','Cruz','Steven','Nahomy','Marlene','Daniel',
+  'Pedro','Karen','Wilian','Nicole','Karina','Pamela','Josue'
+];
+
 const select = document.getElementById('person');
+
 names.forEach(n => {
   const o = document.createElement('option');
-  o.value = n; o.textContent = n;
+  o.value = n;
+  o.textContent = n;
   select.appendChild(o);
 });
-function reveal(){
+
+async function reveal() {
   const n = select.value;
-  if(!n) return alert("Selecciona tu nombre primero.");
-  document.getElementById('secret').textContent = pairs[n];
+
+  if (!n) {
+    alert("Selecciona tu nombre primero.");
+    return;
+  }
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/amigo_secreto?nombre=eq.${encodeURIComponent(n)}&select=asignado`,
+    {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    alert("No se pudo obtener tu resultado.");
+    return;
+  }
+
+  const data = await response.json();
+
+  if (!data.length) {
+    alert("No encontramos ese participante.");
+    return;
+  }
+
+  document.getElementById('secret').textContent = data[0].asignado;
   document.getElementById('result').style.display = 'block';
 }
 </script>
