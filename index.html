@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Secreto 🎁</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#1b1035,#35145f,#132b55);color:white;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(440px,100%);background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+h1{margin:0 0 8px;font-size:34px} .sub{opacity:.8;margin-bottom:25px}
+select,button{width:100%;padding:15px;border-radius:14px;border:0;font-size:16px}
+select{background:white;color:#222;margin-bottom:12px} button{background:#ffcc33;color:#241437;font-weight:bold;cursor:pointer}
+.result{display:none;margin-top:22px;padding:22px;border-radius:20px;background:rgba(0,0,0,.22)}
+.result .name{font-size:30px;font-weight:800;margin-top:8px;color:#ffdc54}
+.small{font-size:13px;opacity:.65;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="font-size:48px">🎁</div>
+  <h1>Amigo Secreto</h1>
+  <div class="sub">Elige tu nombre para descubrir a quién te toca.</div>
+  <select id="person">
+    <option value="">Selecciona tu nombre</option>
+  </select>
+  <button onclick="reveal()">✨ Ver mi amigo secreto</button>
+  <div class="result" id="result">
+    <div>Tu amigo secreto es:</div>
+    <div class="name" id="secret"></div>
+    <div style="margin-top:12px">🤫 ¡No se lo digas a nadie!</div>
+  </div>
+  <div class="small">13 participantes · Nadie se saca a sí mismo</div>
+</div>
+<script>
+const names = ['Karla','Cruz','Steven','Nahomy','Marlene','Daniel','Pedro','Karen','Wilian','Nicole','Karina','Pamela','Josue'];
+const pairs = {'Karla':'Steven','Cruz':'Nahomy','Steven':'Wilian','Nahomy':'Marlene','Marlene':'Cruz','Daniel':'Karina','Pedro':'Pamela','Karen':'Josue','Wilian':'Pedro','Nicole':'Karen','Karina':'Daniel','Pamela':'Karla','Josue':'Nicole'};
+const select = document.getElementById('person');
+names.forEach(n => {
+  const o = document.createElement('option');
+  o.value = n; o.textContent = n;
+  select.appendChild(o);
+});
+function reveal(){
+  const n = select.value;
+  if(!n) return alert("Selecciona tu nombre primero.");
+  document.getElementById('secret').textContent = pairs[n];
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>
