@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Amigo Secreto 🎁</title>
 
 <style>
@@ -17,15 +18,14 @@ body {
   background: linear-gradient(135deg, #1b1035, #35145f, #132b55);
   color: white;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   padding: 20px;
 }
 
 .card {
   width: min(440px, 100%);
   background: rgba(255,255,255,.12);
-  backdrop-filter: blur(14px);
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 28px;
   padding: 30px;
@@ -49,7 +49,7 @@ button {
   width: 100%;
   padding: 15px;
   border-radius: 14px;
-  border: 0;
+  border: none;
   font-size: 16px;
 }
 
@@ -67,10 +67,6 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  opacity: .9;
-}
-
 .result {
   display: none;
   margin-top: 22px;
@@ -79,9 +75,9 @@ button:hover {
   background: rgba(0,0,0,.22);
 }
 
-.result .name {
+.name {
   font-size: 30px;
-  font-weight: 800;
+  font-weight: bold;
   margin-top: 8px;
   color: #ffdc54;
 }
@@ -98,124 +94,170 @@ button:hover {
 
 <div class="card">
 
-  <div style="font-size:48px;">🎁</div>
+<div style="font-size:48px;">🎁</div>
 
-  <h1>Amigo Secreto</h1>
+<h1>Amigo Secreto</h1>
 
-  <div class="sub">
-    Elige tu nombre y escribe tu código para descubrir a quién te toca.
-  </div>
+<div class="sub">
+Elige tu nombre y escribe tu código para descubrir a quién te toca.
+</div>
 
-  <select id="person">
-    <option value="">Selecciona tu nombre</option>
-    <option value="Karla">Karla</option>
-    <option value="Cruz">Cruz</option>
-    <option value="Steven">Steven</option>
-    <option value="Nahomy">Nahomy</option>
-    <option value="Marlene">Marlene</option>
-    <option value="Daniel">Daniel</option>
-    <option value="Pedro">Pedro</option>
-    <option value="Karen">Karen</option>
-    <option value="Wilian">Wilian</option>
-    <option value="Nicole">Nicole</option>
-    <option value="Karina">Karina</option>
-    <option value="Pamela">Pamela</option>
-    <option value="Josue">Josue</option>
-  </select>
+<select id="person">
+<option value="">Selecciona tu nombre</option>
+<option value="Karla">Karla</option>
+<option value="Cruz">Cruz</option>
+<option value="Steven">Steven</option>
+<option value="Nahomy">Nahomy</option>
+<option value="Marlene">Marlene</option>
+<option value="Daniel">Daniel</option>
+<option value="Pedro">Pedro</option>
+<option value="Karen">Karen</option>
+<option value="Wilian">Wilian</option>
+<option value="Nicole">Nicole</option>
+<option value="Karina">Karina</option>
+<option value="Pamela">Pamela</option>
+<option value="Josue">Josue</option>
+</select>
 
-  <input
-    id="codigo"
-    type="text"
-    placeholder="Escribe tu código"
-    autocomplete="off"
-  >
+<input
+id="codigo"
+type="text"
+placeholder="Escribe tu código"
+>
 
-  <button onclick="reveal()">
-    ✨ Ver mi amigo secreto
-  </button>
+<button onclick="reveal()">
+✨ Ver mi amigo secreto
+</button>
 
-  <div class="result" id="result">
-    <div>Tu amigo secreto es:</div>
+<div class="result" id="result">
 
-    <div class="name" id="secret"></div>
+<div>Tu amigo secreto es:</div>
 
-    <div style="margin-top:12px;">
-      🤫 ¡No se lo digas a nadie!
-    </div>
-  </div>
+<div class="name" id="secret"></div>
 
-  <div class="small">
-    13 participantes · Nadie se saca a sí mismo
-  </div>
+<div style="margin-top:12px;">
+🤫 ¡No se lo digas a nadie!
+</div>
 
 </div>
 
+<div class="small">
+13 participantes · Nadie se saca a sí mismo
+</div>
+
+</div>
+
+
 <script>
 
-// ==========================================
-// SUPABASE
-// ==========================================
+// ================================
+// PON AQUÍ TUS DATOS DE SUPABASE
+// ================================
 
-const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
-const SUPABASE_KEY = 'PEGA_AQUI_TU_SB_PUBLISHABLE_KEY';
+const SUPABASE_URL = 'https://qddcujijotaovbsjlbju.supabase.co';
+
+const SUPABASE_KEY = 'TU_SB_PUBLISHABLE_KEY';
 
 
-// ==========================================
-// FUNCIÓN PARA REVELAR EL AMIGO SECRETO
-// ==========================================
+// ================================
+// REVELAR AMIGO SECRETO
+// ================================
 
 async function reveal() {
 
-  const nombre = document.getElementById("person").value;
-  const codigo = document.getElementById("codigo").value.trim();
+const nombre = document.getElementById("person").value;
 
-  if (!nombre) {
-    alert("Selecciona tu nombre primero.");
-    return;
-  }
+const codigo = document.getElementById("codigo").value.trim();
 
-  if (!codigo) {
-    alert("Escribe tu código.");
-    return;
-  }
 
-  try {
+if (!nombre) {
 
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/rpc/revelar_amigo`,
-      {
-        method: "POST",
+alert("Selecciona tu nombre primero.");
 
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json"
-        },
+return;
 
-        body: JSON.stringify({
-          p_nombre: nombre,
-          p_codigo: codigo
-        })
-      }
-    );
+}
 
-    const data = await response.json();
 
-    if (!response.ok || !data || data.length === 0) {
-      alert("Nombre o código incorrecto.");
-      return;
-    }
+if (!codigo) {
 
-    document.getElementById("secret").textContent =
-      data[0].asignado;
+alert("Escribe tu código.");
 
-    document.getElementById("result").style.display = "block";
+return;
 
-  } catch (error) {
+}
 
-    alert("No se pudo conectar con Supabase.");
 
-  }
+try {
+
+const respuesta = await fetch(
+
+SUPABASE_URL + "/rest/v1/rpc/revelar_amigo",
+
+{
+
+method: "POST",
+
+headers: {
+
+"apikey": SUPABASE_KEY,
+
+"Authorization": "Bearer " + SUPABASE_KEY,
+
+"Content-Type": "application/json"
+
+},
+
+body: JSON.stringify({
+
+p_nombre: nombre,
+
+p_codigo: codigo
+
+})
+
+}
+
+);
+
+
+const datos = await respuesta.json();
+
+
+if (!respuesta.ok) {
+
+console.log(datos);
+
+alert("No se pudo conectar con Supabase.");
+
+return;
+
+}
+
+
+if (!datos || datos.length === 0) {
+
+alert("Nombre o código incorrecto.");
+
+return;
+
+}
+
+
+document.getElementById("secret").textContent =
+datos[0].asignado;
+
+document.getElementById("result").style.display = "block";
+
+
+} catch (error) {
+
+console.log(error);
+
+alert("No se pudo conectar con Supabase.");
+
+}
+
 }
 
 </script>
