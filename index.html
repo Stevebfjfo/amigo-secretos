@@ -226,11 +226,11 @@ const datos = await respuesta.json();
 
 if (!respuesta.ok) {
 
-console.log(datos);
+  console.log("ERROR SUPABASE:", datos);
 
-alert("No se pudo conectar con Supabase.");
+  alert("ERROR: " + JSON.stringify(datos));
 
-return;
+  return;
 
 }
 
