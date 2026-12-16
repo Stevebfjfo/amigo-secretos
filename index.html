@@ -4,24 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amigo Secreto 🎁</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#1b1035,#35145f,#132b55);color:white;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:min(440px,100%);background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-h1{margin:0 0 8px;font-size:34px}
-.sub{opacity:.8;margin-bottom:25px}
-select,input,button{width:100%;padding:15px;border-radius:14px;border:0;font-size:16px}
-select,input{background:white;color:#222;margin-bottom:12px}
-button{background:#ffcc33;color:#241437;font-weight:bold;cursor:pointer}
-.result{display:none;margin-top:22px;padding:22px;border-radius:20px;background:rgba(0,0,0,.22)}
-.result .name{font-size:30px;font-weight:800;margin-top:8px;color:#ffdc54}
-.small{font-size:13px;opacity:.65;margin-top:22px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1b1035, #35145f, #132b55);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  width: min(440px, 100%);
+  background: rgba(255,255,255,.12);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 28px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+}
+
+.sub {
+  opacity: .8;
+  margin-bottom: 25px;
+}
+
+select,
+input,
+button {
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  border: 0;
+  font-size: 16px;
+}
+
+select,
+input {
+  background: white;
+  color: #222;
+  margin-bottom: 12px;
+}
+
+button {
+  background: #ffcc33;
+  color: #241437;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .9;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 20px;
+  background: rgba(0,0,0,.22);
+}
+
+.result .name {
+  font-size: 30px;
+  font-weight: 800;
+  margin-top: 8px;
+  color: #ffdc54;
+}
+
+.small {
+  font-size: 13px;
+  opacity: .65;
+  margin-top: 22px;
+}
 </style>
 </head>
 
 <body>
+
 <div class="card">
-  <div style="font-size:48px">🎁</div>
+
+  <div style="font-size:48px;">🎁</div>
+
   <h1>Amigo Secreto</h1>
 
   <div class="sub">
@@ -30,187 +108,116 @@ button{background:#ffcc33;color:#241437;font-weight:bold;cursor:pointer}
 
   <select id="person">
     <option value="">Selecciona tu nombre</option>
+    <option value="Karla">Karla</option>
+    <option value="Cruz">Cruz</option>
+    <option value="Steven">Steven</option>
+    <option value="Nahomy">Nahomy</option>
+    <option value="Marlene">Marlene</option>
+    <option value="Daniel">Daniel</option>
+    <option value="Pedro">Pedro</option>
+    <option value="Karen">Karen</option>
+    <option value="Wilian">Wilian</option>
+    <option value="Nicole">Nicole</option>
+    <option value="Karina">Karina</option>
+    <option value="Pamela">Pamela</option>
+    <option value="Josue">Josue</option>
   </select>
 
-  <input id="codigo" type="text" placeholder="Escribe tu código">
+  <input
+    id="codigo"
+    type="text"
+    placeholder="Escribe tu código"
+    autocomplete="off"
+  >
 
-  <button onclick="reveal()">✨ Ver mi amigo secreto</button>
+  <button onclick="reveal()">
+    ✨ Ver mi amigo secreto
+  </button>
 
   <div class="result" id="result">
     <div>Tu amigo secreto es:</div>
+
     <div class="name" id="secret"></div>
-    <div style="margin-top:12px">🤫 ¡No se lo digas a nadie!</div>
+
+    <div style="margin-top:12px;">
+      🤫 ¡No se lo digas a nadie!
+    </div>
   </div>
 
-  <div class="small">13 participantes · Nadie se saca a sí mismo</div>
+  <div class="small">
+    13 participantes · Nadie se saca a sí mismo
+  </div>
+
 </div>
 
 <script>
-const SUPABASE_URL = 'https://qddcujijotaovbsjlbju.supabase.co/rest/v1/';
-const SUPABASE_KEY = 'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
 
-const names = [
-  'Karla','Cruz','Steven','Nahomy','Marlene','Daniel',
-  'Pedro','Karen','Wilian','Nicole','Karina','Pamela','Josue'
-];
+// ==========================================
+// SUPABASE
+// ==========================================
 
-const select = document.getElementById('person');
+const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
+const SUPABASE_KEY = 'PEGA_AQUI_TU_SB_PUBLISHABLE_KEY';
 
-names.forEach(n => {
-  const o = document.createElement('option');
-  o.value = n;
-  o.textContent = n;
-  select.appendChild(o);
-});
+
+// ==========================================
+// FUNCIÓN PARA REVELAR EL AMIGO SECRETO
+// ==========================================
 
 async function reveal() {
-  const n = select.value;
-  const code = document.getElementById('codigo').value.trim();
 
-  if (!n) {
+  const nombre = document.getElementById("person").value;
+  const codigo = document.getElementById("codigo").value.trim();
+
+  if (!nombre) {
     alert("Selecciona tu nombre primero.");
     return;
   }
 
-  if (!code) {
+  if (!codigo) {
     alert("Escribe tu código.");
     return;
   }
 
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/revelar_amigo`,
-    {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        p_nombre: n,
-        p_codigo: code
-      })
+  try {
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/revelar_amigo`,
+      {
+        method: "POST",
+
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          p_nombre: nombre,
+          p_codigo: codigo
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data || data.length === 0) {
+      alert("Nombre o código incorrecto.");
+      return;
     }
-  );
 
-  const data = await response.json();
+    document.getElementById("secret").textContent =
+      data[0].asignado;
 
-  if (!response.ok || !data.length) {
-    alert("Nombre o código incorrecto.");
-    return;
+    document.getElementById("result").style.display = "block";
+
+  } catch (error) {
+
+    alert("No se pudo conectar con Supabase.");
+
   }
-
-  document.getElementById('secret').textContent = data[0].asignado;
-  document.getElementById('result').style.display = 'block';
 }
-</script>
 
-</body>
-</html><!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amigo Secreto 🎁</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#1b1035,#35145f,#132b55);color:white;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:min(440px,100%);background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-h1{margin:0 0 8px;font-size:34px}
-.sub{opacity:.8;margin-bottom:25px}
-select,input,button{width:100%;padding:15px;border-radius:14px;border:0;font-size:16px}
-select,input{background:white;color:#222;margin-bottom:12px}
-button{background:#ffcc33;color:#241437;font-weight:bold;cursor:pointer}
-.result{display:none;margin-top:22px;padding:22px;border-radius:20px;background:rgba(0,0,0,.22)}
-.result .name{font-size:30px;font-weight:800;margin-top:8px;color:#ffdc54}
-.small{font-size:13px;opacity:.65;margin-top:22px}
-</style>
-</head>
-
-<body>
-<div class="card">
-  <div style="font-size:48px">🎁</div>
-  <h1>Amigo Secreto</h1>
-
-  <div class="sub">
-    Elige tu nombre y escribe tu código para descubrir a quién te toca.
-  </div>
-
-  <select id="person">
-    <option value="">Selecciona tu nombre</option>
-  </select>
-
-  <input id="codigo" type="text" placeholder="Escribe tu código">
-
-  <button onclick="reveal()">✨ Ver mi amigo secreto</button>
-
-  <div class="result" id="result">
-    <div>Tu amigo secreto es:</div>
-    <div class="name" id="secret"></div>
-    <div style="margin-top:12px">🤫 ¡No se lo digas a nadie!</div>
-  </div>
-
-  <div class="small">13 participantes · Nadie se saca a sí mismo</div>
-</div>
-
-<script>
-const SUPABASE_URL = 'TU_PROJECT_URL';
-const SUPABASE_KEY = 'TU_PUBLISHABLE_KEY';
-
-const names = [
-  'Karla','Cruz','Steven','Nahomy','Marlene','Daniel',
-  'Pedro','Karen','Wilian','Nicole','Karina','Pamela','Josue'
-];
-
-const select = document.getElementById('person');
-
-names.forEach(n => {
-  const o = document.createElement('option');
-  o.value = n;
-  o.textContent = n;
-  select.appendChild(o);
-});
-
-async function reveal() {
-  const n = select.value;
-  const code = document.getElementById('codigo').value.trim();
-
-  if (!n) {
-    alert("Selecciona tu nombre primero.");
-    return;
-  }
-
-  if (!code) {
-    alert("Escribe tu código.");
-    return;
-  }
-
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/rpc/revelar_amigo`,
-    {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        p_nombre: n,
-        p_codigo: code
-      })
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || !data.length) {
-    alert("Nombre o código incorrecto.");
-    return;
-  }
-
-  document.getElementById('secret').textContent = data[0].asignado;
-  document.getElementById('result').style.display = 'block';
-}
 </script>
 
 </body>
