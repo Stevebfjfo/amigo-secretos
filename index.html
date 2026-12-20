@@ -175,19 +175,48 @@ const SUPABASE_KEY =
 'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
 
 
+async function hacerConsulta(funcion, nombre, codigo) {
+
+  const respuesta = await fetch(
+    SUPABASE_URL + "/rest/v1/rpc/" + funcion,
+    {
+      method: "POST",
+
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        p_nombre: nombre,
+        p_codigo: codigo
+      })
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  return {
+    respuesta,
+    datos
+  };
+}
+
+
 async function reveal() {
 
   const rifa =
     document.getElementById("rifa").value;
 
-  const nombre =
+  const nombreOriginal =
     document.getElementById("person").value;
 
   const codigo =
     document.getElementById("codigo").value.trim();
 
 
-  if (!nombre) {
+  if (!nombreOriginal) {
     alert("Selecciona tu nombre primero.");
     return;
   }
@@ -210,94 +239,87 @@ async function reveal() {
 
   try {
 
-    const respuesta = await fetch(
-      SUPABASE_URL + "/rest/v1/rpc/" + funcion,
-      {
-        method: "POST",
+    let nombresAProbar = [nombreOriginal];
 
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          p_nombre: nombre,
-          p_codigo: codigo
-        })
-      }
-    );
+    /*
+      SOLO PARA WILLIAN:
+      Si Supabase tiene "Wilian" con una sola L,
+      también se prueba esa forma.
+    */
+    if (nombreOriginal === "Willian") {
+      nombresAProbar.push("Wilian");
+    }
 
 
-    const datos = await respuesta.json();
-
-    console.log("RESPUESTA:", datos);
+    let resultadoFinal = null;
 
 
-    if (!respuesta.ok) {
+    for (const nombre of nombresAProbar) {
+
+      const { respuesta, datos } =
+        await hacerConsulta(
+          funcion,
+          nombre,
+          codigo
+        );
+
 
       console.log(
-        "ERROR SUPABASE:",
+        "RESPUESTA:",
         datos
       );
 
-      alert(
-        "ERROR: " +
-        JSON.stringify(datos)
-      );
 
-      return;
-    }
+      if (!respuesta.ok) {
 
+        console.log(
+          "ERROR SUPABASE:",
+          datos
+        );
 
-    let resultado = datos;
-
-    if (Array.isArray(datos)) {
-      resultado = datos[0];
-    }
+        continue;
+      }
 
 
-    if (!resultado) {
+      let resultado = datos;
 
-      alert(
-        "Nombre o código incorrecto."
-      );
-
-      return;
-    }
+      if (Array.isArray(datos)) {
+        resultado = datos[0];
+      }
 
 
-    if (
-      resultado.error ||
-      resultado.mensaje === "incorrecto" ||
-      resultado.mensaje === "Código incorrecto"
-    ) {
+      if (!resultado) {
+        continue;
+      }
 
-      alert(
+
+      if (
         resultado.error ||
-        resultado.mensaje
-      );
+        resultado.mensaje === "incorrecto" ||
+        resultado.mensaje === "Código incorrecto"
+      ) {
+        continue;
+      }
 
-      return;
+
+      const asignado =
+        resultado.asignado ||
+        resultado.nombre_asignado ||
+        resultado.amigo ||
+        resultado.resultado;
+
+
+      if (asignado) {
+        resultadoFinal = asignado;
+        break;
+      }
     }
 
 
-    const asignado =
-      resultado.asignado ||
-      resultado.nombre_asignado ||
-      resultado.amigo ||
-      resultado.resultado;
-
-
-    if (!asignado) {
+    if (!resultadoFinal) {
 
       alert(
         "Nombre o código incorrecto."
-      );
-
-      console.log(
-        "Respuesta recibida:",
-        resultado
       );
 
       return;
@@ -306,7 +328,7 @@ async function reveal() {
 
     document.getElementById(
       "secret"
-    ).textContent = asignado;
+    ).textContent = resultadoFinal;
 
 
     document.getElementById(
