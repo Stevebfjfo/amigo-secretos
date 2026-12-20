@@ -128,7 +128,7 @@ Elige la rifa, tu nombre y escribe tu código.
   <option value="Marlene">Marlene</option>
   <option value="Daniel">Daniel</option>
   <option value="Karen">Karen</option>
-  <option value="William">William</option>
+  <option value="Wilian">Wilian</option>
   <option value="Nicole">Nicole</option>
   <option value="Karina">Karina</option>
   <option value="Pamela">Pamela</option>
@@ -169,8 +169,7 @@ const SUPABASE_URL =
 'https://qddcujijotaovbsjlbju.supabase.co';
 
 /*
-  ⚠️ AQUÍ PEGA TU PUBLISHABLE KEY DE SUPABASE.
-  Debe empezar por sb_publishable_
+  CLAVE PUBLISHABLE DE SUPABASE
 */
 const SUPABASE_KEY =
 'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
@@ -232,6 +231,8 @@ async function reveal() {
 
     const datos = await respuesta.json();
 
+    console.log("RESPUESTA:", datos);
+
 
     if (!respuesta.ok) {
 
@@ -249,7 +250,14 @@ async function reveal() {
     }
 
 
-    if (!datos || datos.length === 0) {
+    let resultado = datos;
+
+    if (Array.isArray(datos)) {
+      resultado = datos[0];
+    }
+
+
+    if (!resultado) {
 
       alert(
         "Nombre o código incorrecto."
@@ -259,16 +267,51 @@ async function reveal() {
     }
 
 
+    if (
+      resultado.error ||
+      resultado.mensaje === "incorrecto" ||
+      resultado.mensaje === "Código incorrecto"
+    ) {
+
+      alert(
+        resultado.error ||
+        resultado.mensaje
+      );
+
+      return;
+    }
+
+
+    const asignado =
+      resultado.asignado ||
+      resultado.nombre_asignado ||
+      resultado.amigo ||
+      resultado.resultado;
+
+
+    if (!asignado) {
+
+      alert(
+        "Nombre o código incorrecto."
+      );
+
+      console.log(
+        "Respuesta recibida:",
+        resultado
+      );
+
+      return;
+    }
+
+
     document.getElementById(
       "secret"
-    ).textContent =
-      datos[0].asignado;
+    ).textContent = asignado;
 
 
     document.getElementById(
       "result"
-    ).style.display =
-      "block";
+    ).style.display = "block";
 
 
   } catch (error) {
