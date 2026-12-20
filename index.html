@@ -102,64 +102,64 @@ button:hover {
 
 <div class="card">
 
-<div style="font-size:48px;">🎁</div>
+  <div style="font-size:48px;">🎁</div>
 
-<h1>Amigo Secreto</h1>
+  <h1>Amigo Secreto</h1>
 
-<div class="sub">
-Elige la rifa, tu nombre y escribe tu código.
-</div>
-
-<div class="rifa-title">
-💰 Elige tu rifa
-</div>
-
-<select id="rifa">
-  <option value="1">💵 Rifa de $1</option>
-  <option value="5">💵 Rifa de $5</option>
-</select>
-
-<select id="person">
-  <option value="">Selecciona tu nombre</option>
-  <option value="Karla">Karla</option>
-  <option value="Cruz">Cruz</option>
-  <option value="Steven">Steven</option>
-  <option value="Nahomy">Nahomy</option>
-  <option value="Marlene">Marlene</option>
-  <option value="Daniel">Daniel</option>
-  <option value="Karen">Karen</option>
-<option value="William">Willian</option> 
-  <option value="Nicole">Nicole</option>
-  <option value="Karina">Karina</option>
-  <option value="Pamela">Pamela</option>
-  <option value="Josue">Josue</option>
-</select>
-
-<input
-  id="codigo"
-  type="text"
-  placeholder="Escribe tu código"
->
-
-<button onclick="reveal()">
-✨ Ver mi amigo secreto
-</button>
-
-<div class="result" id="result">
-
-  <div>Tu amigo secreto es:</div>
-
-  <div class="name" id="secret"></div>
-
-  <div style="margin-top:12px;">
-    🤫 ¡No se lo digas a nadie!
+  <div class="sub">
+    Elige la rifa, tu nombre y escribe tu código.
   </div>
 
-</div>
+  <div class="rifa-title">
+    💰 Elige tu rifa
+  </div>
 
-<div class="small">
-12 participantes · Nadie se saca a sí mismo
-</div>
+  <select id="rifa">
+    <option value="1">💵 Rifa de $1</option>
+    <option value="5">💵 Rifa de $5</option>
+  </select>
+
+  <select id="person">
+    <option value="">Selecciona tu nombre</option>
+    <option value="Karla">Karla</option>
+    <option value="Cruz">Cruz</option>
+    <option value="Steven">Steven</option>
+    <option value="Nahomy">Nahomy</option>
+    <option value="Marlene">Marlene</option>
+    <option value="Daniel">Daniel</option>
+    <option value="Karen">Karen</option>
+    <option value="William">William</option>
+    <option value="Nicole">Nicole</option>
+    <option value="Karina">Karina</option>
+    <option value="Pamela">Pamela</option>
+    <option value="Josue">Josue</option>
+  </select>
+
+  <input
+    id="codigo"
+    type="text"
+    placeholder="Escribe tu código"
+  >
+
+  <button onclick="reveal()">
+    ✨ Ver mi amigo secreto
+  </button>
+
+  <div class="result" id="result">
+
+    <div>Tu amigo secreto es:</div>
+
+    <div class="name" id="secret"></div>
+
+    <div style="margin-top:12px;">
+      🤫 ¡No se lo digas a nadie!
+    </div>
+
+  </div>
+
+  <div class="small">
+    12 participantes · Nadie se saca a sí mismo
+  </div>
 
 </div>
 
@@ -168,9 +168,6 @@ Elige la rifa, tu nombre y escribe tu código.
 const SUPABASE_URL =
 'https://qddcujijotaovbsjlbju.supabase.co';
 
-/*
-  CLAVE PUBLISHABLE DE SUPABASE
-*/
 const SUPABASE_KEY =
 'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
 
@@ -195,7 +192,15 @@ async function hacerConsulta(funcion, nombre, codigo) {
     }
   );
 
-  const datos = await respuesta.json();
+  const texto = await respuesta.text();
+
+  let datos;
+
+  try {
+    datos = JSON.parse(texto);
+  } catch {
+    datos = texto;
+  }
 
   return {
     respuesta,
@@ -204,19 +209,95 @@ async function hacerConsulta(funcion, nombre, codigo) {
 }
 
 
+function obtenerAsignado(datos) {
+
+  if (!datos) {
+    return null;
+  }
+
+  /*
+    CASO 1:
+    Supabase devuelve directamente un texto.
+    Ejemplo:
+    "Steven"
+  */
+  if (typeof datos === "string") {
+
+    const texto = datos.trim();
+
+    if (
+      texto &&
+      texto.toLowerCase() !== "incorrecto" &&
+      texto.toLowerCase() !== "código incorrecto" &&
+      texto.toLowerCase() !== "nombre o código incorrecto"
+    ) {
+      return texto;
+    }
+
+    return null;
+  }
+
+
+  /*
+    CASO 2:
+    Supabase devuelve un arreglo.
+  */
+  if (Array.isArray(datos)) {
+
+    if (datos.length === 0) {
+      return null;
+    }
+
+    return obtenerAsignado(datos[0]);
+  }
+
+
+  /*
+    CASO 3:
+    Supabase devuelve un objeto.
+  */
+  if (typeof datos === "object") {
+
+    if (
+      datos.error ||
+      datos.mensaje === "incorrecto" ||
+      datos.mensaje === "Código incorrecto"
+    ) {
+      return null;
+    }
+
+    const asignado =
+      datos.asignado ||
+      datos.nombre_asignado ||
+      datos.amigo ||
+      datos.resultado ||
+      datos.nombre;
+
+    if (
+      asignado &&
+      typeof asignado === "string"
+    ) {
+      return asignado;
+    }
+  }
+
+  return null;
+}
+
+
 async function reveal() {
 
   const rifa =
     document.getElementById("rifa").value;
 
-  const nombreOriginal =
+  const nombre =
     document.getElementById("person").value;
 
   const codigo =
     document.getElementById("codigo").value.trim();
 
 
-  if (!nombreOriginal) {
+  if (!nombre) {
     alert("Selecciona tu nombre primero.");
     return;
   }
@@ -239,14 +320,19 @@ async function reveal() {
 
   try {
 
-    let nombresAProbar = [nombreOriginal];
+    /*
+      Primero se utiliza exactamente
+      el nombre seleccionado.
+    */
+    const nombresAProbar = [nombre];
+
 
     /*
-      SOLO PARA WILLIAN:
-      Si Supabase tiene "Wilian" con una sola L,
-      también se prueba esa forma.
+      Compatibilidad con la escritura anterior
+      de Wilian/William.
     */
-    if (nombreOriginal === "Willian") {
+    if (nombre === "William") {
+      nombresAProbar.push("Willian");
       nombresAProbar.push("Wilian");
     }
 
@@ -254,63 +340,46 @@ async function reveal() {
     let resultadoFinal = null;
 
 
-    for (const nombre of nombresAProbar) {
+    for (const nombrePrueba of nombresAProbar) {
 
-      const { respuesta, datos } =
+      const resultado =
         await hacerConsulta(
           funcion,
-          nombre,
+          nombrePrueba,
           codigo
         );
 
 
       console.log(
-        "RESPUESTA:",
-        datos
+        "Nombre enviado:",
+        nombrePrueba
+      );
+
+      console.log(
+        "Respuesta Supabase:",
+        resultado.datos
       );
 
 
-      if (!respuesta.ok) {
+      if (!resultado.respuesta.ok) {
 
         console.log(
-          "ERROR SUPABASE:",
-          datos
+          "Error HTTP de Supabase:",
+          resultado.datos
         );
 
         continue;
       }
 
 
-      let resultado = datos;
-
-      if (Array.isArray(datos)) {
-        resultado = datos[0];
-      }
-
-
-      if (!resultado) {
-        continue;
-      }
-
-
-      if (
-        resultado.error ||
-        resultado.mensaje === "incorrecto" ||
-        resultado.mensaje === "Código incorrecto"
-      ) {
-        continue;
-      }
-
-
       const asignado =
-        resultado.asignado ||
-        resultado.nombre_asignado ||
-        resultado.amigo ||
-        resultado.resultado;
+        obtenerAsignado(resultado.datos);
 
 
       if (asignado) {
+
         resultadoFinal = asignado;
+
         break;
       }
     }
@@ -338,12 +407,14 @@ async function reveal() {
 
   } catch (error) {
 
-    console.log(error);
+    console.error(
+      "Error:",
+      error
+    );
 
     alert(
       "No se pudo conectar con Supabase."
     );
-
   }
 
 }
