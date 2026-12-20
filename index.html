@@ -91,4 +91,199 @@ button:hover {
   margin-top: 22px;
 }
 
-.rifa-title
+.rifa-title {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div style="font-size:48px;">🎁</div>
+
+<h1>Amigo Secreto</h1>
+
+<div class="sub">
+Elige la rifa, tu nombre y escribe tu código.
+</div>
+
+<div class="rifa-title">
+💰 Elige tu rifa
+</div>
+
+<select id="rifa">
+  <option value="1">💵 Rifa de $1</option>
+  <option value="5">💵 Rifa de $5</option>
+</select>
+
+<select id="person">
+  <option value="">Selecciona tu nombre</option>
+  <option value="Karla">Karla</option>
+  <option value="Cruz">Cruz</option>
+  <option value="Steven">Steven</option>
+  <option value="Nahomy">Nahomy</option>
+  <option value="Marlene">Marlene</option>
+  <option value="Daniel">Daniel</option>
+  <option value="Karen">Karen</option>
+  <option value="William">William</option>
+  <option value="Nicole">Nicole</option>
+  <option value="Karina">Karina</option>
+  <option value="Pamela">Pamela</option>
+  <option value="Josue">Josue</option>
+</select>
+
+<input
+  id="codigo"
+  type="text"
+  placeholder="Escribe tu código"
+>
+
+<button onclick="reveal()">
+✨ Ver mi amigo secreto
+</button>
+
+<div class="result" id="result">
+
+  <div>Tu amigo secreto es:</div>
+
+  <div class="name" id="secret"></div>
+
+  <div style="margin-top:12px;">
+    🤫 ¡No se lo digas a nadie!
+  </div>
+
+</div>
+
+<div class="small">
+12 participantes · Nadie se saca a sí mismo
+</div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+'https://qddcujijotaovbsjlbju.supabase.co';
+
+/*
+  ⚠️ AQUÍ PEGA TU PUBLISHABLE KEY DE SUPABASE.
+  Debe empezar por sb_publishable_
+*/
+const SUPABASE_KEY =
+'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
+
+
+async function reveal() {
+
+  const rifa =
+    document.getElementById("rifa").value;
+
+  const nombre =
+    document.getElementById("person").value;
+
+  const codigo =
+    document.getElementById("codigo").value.trim();
+
+
+  if (!nombre) {
+    alert("Selecciona tu nombre primero.");
+    return;
+  }
+
+
+  if (!codigo) {
+    alert("Escribe tu código.");
+    return;
+  }
+
+
+  let funcion;
+
+  if (rifa === "1") {
+    funcion = "revelar_amigo";
+  } else {
+    funcion = "revelar_amigo_5";
+  }
+
+
+  try {
+
+    const respuesta = await fetch(
+      SUPABASE_URL + "/rest/v1/rpc/" + funcion,
+      {
+        method: "POST",
+
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          p_nombre: nombre,
+          p_codigo: codigo
+        })
+      }
+    );
+
+
+    const datos = await respuesta.json();
+
+
+    if (!respuesta.ok) {
+
+      console.log(
+        "ERROR SUPABASE:",
+        datos
+      );
+
+      alert(
+        "ERROR: " +
+        JSON.stringify(datos)
+      );
+
+      return;
+    }
+
+
+    if (!datos || datos.length === 0) {
+
+      alert(
+        "Nombre o código incorrecto."
+      );
+
+      return;
+    }
+
+
+    document.getElementById(
+      "secret"
+    ).textContent =
+      datos[0].asignado;
+
+
+    document.getElementById(
+      "result"
+    ).style.display =
+      "block";
+
+
+  } catch (error) {
+
+    console.log(error);
+
+    alert(
+      "No se pudo conectar con Supabase."
+    );
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
