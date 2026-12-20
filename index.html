@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -64,6 +65,10 @@ button {
   color: #241437;
   font-weight: bold;
   cursor: pointer;
+}
+
+button:hover {
+  transform: scale(1.02);
 }
 
 .result {
@@ -165,11 +170,12 @@ const SUPABASE_URL =
 'https://qddcujijotaovbsjlbju.supabase.co';
 
 /*
-  DEJA AQUÍ TU MISMA SUPABASE_KEY
-  QUE YA TENÍAS EN TU ARCHIVO.
+  ⚠️ AQUÍ PEGA TU PUBLISHABLE KEY DE SUPABASE.
+  Debe empezar por sb_publishable_
 */
 const SUPABASE_KEY =
-'sb_publishable_vulboB4nhnmDObwrczYNbw_JWdvCQYh';
+'PEGA_AQUI_TU_CLAVE_SB_PUBLISHABLE';
+
 
 async function reveal() {
 
